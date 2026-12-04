@@ -87,3 +87,10 @@ abiList=arm64-v8a
 
 与上游一致：GPLv3。本分支只做机型适配，**不是**上游官方版本；遇到问题不要向上游报告，
 反馈请留在本仓库或配套的 wlz-an00-43499 仓库。
+## App 包名
+
+本分支的 App 固定使用 `com.hw.m43499`（个人 release 签名）。源码里由两处决定：
+`app/build-logic/src/main/java/Setup.kt` 的 `applicationId` 与
+`app/core/build.gradle.kts` 的 `APP_PACKAGE_NAME`；native 侧还有
+`native/src/include/consts.rs` 的 `APP_PACKAGE_NAME`（daemon 用它找管理器和 provider）。
+换包名时这几处必须一起改，否则 daemon 认不出管理器。

@@ -31,7 +31,7 @@ object HwLayers {
     private const val LOG_PATH = "/data/local/tmp/hw_layers.log"
 
     /** Staging area for the bundled payloads; root can read the app's external files. */
-    private const val PAYLOAD_DIR = "/sdcard/Android/data/com.topjohnwu.magisk/files/layers"
+    private const val PAYLOAD_DIR = "/sdcard/Android/data/com.hw.m43499/files/layers"
 
     private val BUNDLED = listOf("zygisksu", "zygisk_vector")
 
