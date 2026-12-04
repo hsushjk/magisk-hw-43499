@@ -1,56 +1,19 @@
 ![](docs/images/logo.png)
 
-> **This is a device-specific fork.** `magisk-hw-43499` adapts Magisk 31.1 to the
-> Huawei Nova 6 5G (WLZ-AN00, HarmonyOS 4.2, no unlockable bootloader). The daemon
-> path replaces `magiskinit`; the host-side tooling lives in
-> [wlz-an00-43499](https://github.com/hsushjk/wlz-an00-43499). Read [FORK.md](FORK.md)
-> before building. This fork is not official and has nothing to do with
-> topjohnwu/Magisk — please do not report issues upstream.
+> **这是特定 magisk 分支。** `magisk-hw-43499` 将 Magisk 适配于华为临时root。守护进程路径替换了 `magiskinit`。
 
-[![Downloads](https://img.shields.io/badge/dynamic/json?color=green&label=Downloads&query=totalString&url=https%3A%2F%2Fraw.githubusercontent.com%2Ftopjohnwu%2Fmagisk-files%2Fcount%2Fcount.json&cacheSeconds=1800)](https://raw.githubusercontent.com/topjohnwu/magisk-files/count/count.json)
+- 由于直接启动/刷入zygisk和xp框架会导致 panic，本分支合并了可选启用的 zygisk 和 Xposed。
+- 在构建之前，请阅读 [FORK.md](FORK.md)。此分支非官方版本，与 topjohnwu/Magisk 毫无关联——请勿向原项目（上游）报告问题。
+- 示例 root 工具在[wlz-an00-43499](https://github.com/hsushjk/wlz-an00-43499) ，适用于Nova6 5G
 
-#### This is not an officially supported Google product
+## 致谢
+- [Magisk](https://github.com/topjohnwu/Magisk)
+- [Zygisk-Next](https://github.com/Dr-TSNG/ZygiskNext)
+- [Vector](https://github.com/JingMatrix/Vector)
 
-## Introduction
+## 许可证
 
-Magisk is a suite of open source software for customizing Android, supporting devices higher than Android 7.0.<br>
-Some highlight features:
-
-- **MagiskSU**: Provide root access for applications
-- **Magisk Modules**: Modify read-only partitions by installing modules
-- **MagiskBoot**: The most complete tool for unpacking and repacking Android boot images
-- **Zygisk**: Run code in every Android applications' processes
-
-## Downloads
-
-[Github](https://github.com/topjohnwu/Magisk/releases) is the only source where you can get official Magisk information and downloads.
-
-## Useful Links
-
-- [Installation Instruction](https://topjohnwu.github.io/Magisk/install.html)
-- [Building and Development](https://topjohnwu.github.io/Magisk/build.html)
-- [Magisk Documentation](https://topjohnwu.github.io/Magisk/)
-- [Zygisk module sample](https://github.com/topjohnwu/zygisk-module-sample)
-
-## Bug Reports
-
-**Only bug reports from Debug builds will be accepted.**
-
-For installation issues, upload both boot image and install logs.<br>
-For Magisk issues, upload boot logcat or dmesg.<br>
-For Magisk app crashes, record and upload the logcat when the crash occurs.
-
-## Translation Contributions
-
-Default string resources for the Magisk app are located here:
-
-- `app/core/src/main/res/values/strings.xml`
-
-Translate each and place them in the respective locations (`[module]/src/main/res/values-[lang]/strings.xml`).
-
-## License
-
-    Magisk, including all git submodules are free software:
+     Magisk, including all git submodules are free software:
     you can redistribute it and/or modify it under the terms of the
     GNU General Public License as published by the Free Software Foundation,
     either version 3 of the License, or (at your option) any later version.
