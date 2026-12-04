@@ -1,0 +1,18 @@
+# Artifacts
+out
+*.zip
+*.jks
+*.apk
+*.log
+
+# Local configs
+/config.prop
+/notes.md
+
+# Android Studio
+*.iml
+.idea
+.cursor
+
+# Skill scratch space, never published
+/.agents/
