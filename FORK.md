@@ -27,7 +27,7 @@
   `hw_auto_stage()`（开机后补跑 `post-fs-data` / `late_start`）。
 - `hw_install_su()`：把 `/proc/self/exe` 复制成 `<MAGISKTMP>/.magisk/bin/su`，再发布一份
   到 `.magisk/alt/su`（`0700` 的目录内核不允许执行，`0755` 的新路径可以）。
-- `hw_link_legacy_tmp()`：把 `/dev/.hagisk` 指到镜像目录，兼容旧路径。
+- `hw_link_legacy_tmp()`：把 `/dev/.hwroot` 指到镜像目录，兼容旧路径。
 - 安全模式只看按键组合（`key_combo`），不再因为 `boot_cnt` 累计而永久进安全模式。
 - `is_client()`：除自身 inode 外还认 `su` 的 inode、`/proc/<pid>/cmdline` 的 `su`，并在
   `cred.uid < 10000` 时放行普通 App 作为客户端（真正的 root 授权仍由 `policies` 表决定）。
@@ -35,7 +35,7 @@
 ### `su`（`native/src/core/su/su.cpp`、`daemon.rs`）
 
 - 客户端没有 `MAGISKTMP` 时自举：`hw_discover_magisk_tmp()` 依次读 `/dev/dtag`、
-  `/dev/wakeup_gpio`、`/dev/.hagisk_dev/dir`（由工具写入镜像根），拿到后 `setenv`。
+`/dev/wakeup_gpio`、`/dev/.hwroot_dev/dir`（由工具写入镜像根），拿到后 `setenv`。
 - 挂载命名空间：客户端已经能看到 `<MAGISKTMP>` 时直接用全局命名空间，避免 pty 在
   client ns 里打不开、只得到空 shell。
 
@@ -90,3 +90,4 @@ abiList=arm64-v8a
 `app/core/build.gradle.kts` 的 `APP_PACKAGE_NAME`；native 侧还有
 `native/src/include/consts.rs` 的 `APP_PACKAGE_NAME`（daemon 用它找管理器和 provider）。
 换包名时这几处必须一起改，否则 daemon 认不出管理器。
+

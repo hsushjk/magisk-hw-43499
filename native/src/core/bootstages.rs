@@ -303,9 +303,8 @@ fn check_data() -> bool {
 impl MagiskD {
     // The magisk tmpfs is created by magiskinit and the daemon relabels it on
     // start; our su file lives there like the rest, so an app process can
-    // execute it (Hagisk keeps its /dev/.hagisk tree under the same deal).
-    // The app only knows `/dev/.hagisk/bin/su` (the path HagiskApps use), so
-    // the tmpfs is also linked in there when /dev allows it.
+    // execute it. The daemon also publishes the same tree at the legacy
+    // `/dev/.hwroot` path for managers that look there.
     pub fn hw_install_su(&self) {
         // DEVICE-ONLY PATCH (magisk-hw-43499): the absolute image must be used;
         // get_magisk_tmp() reads the environment of a daemon whose boot stages
@@ -398,12 +397,13 @@ impl MagiskD {
         crate::ffi::hw_publish_su(magisk_tmp.as_str());
     }
 
-    // The manager looks for `su` on $PATH and $PATH has /dev/.hagisk/bin, a
-    // path this daemon never creates on its own. A symlink to our tmpfs makes
-    // the app find an executable su and hand its request to us.
+    // The manager looks for `su` on $PATH and $PATH may contain the legacy
+    // /dev/.hwroot/bin, a path this daemon never creates on its own. A symlink
+    // to our tmpfs makes the app find an executable su and hand its request
+    // to us.
     pub fn hw_link_legacy_tmp(&self) {
         let magisk_tmp = get_magisk_tmp();
-        let link = cstr!("/dev/.hagisk");
+        let link = cstr!("/dev/.hwroot");
         if link.follow_link().get_attr().is_ok() {
             return;
         }
@@ -413,7 +413,7 @@ impl MagiskD {
         if unsafe { base::libc::symlink(new.as_ptr(), old.as_ptr()) } != 0 {
             return;
         }
-        info!("* linked /dev/.hagisk -> {}", magisk_tmp.as_str());
+        info!("* linked /dev/.hwroot -> {}", magisk_tmp.as_str());
     }
 
     // Run the boot stages in this process. post-fs-data has to be in, modules

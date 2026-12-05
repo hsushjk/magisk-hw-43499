@@ -36,7 +36,7 @@ fn hw_trace_raw(tag: &str, msg: &str) {
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open("/dev/.hagisk_dev/.magisk/hwtrace.log")
+        .open("/dev/.hwroot_dev/.magisk/hwtrace.log")
     {
         let _ = writeln!(f, "[{}] {}", tag, msg);
     }

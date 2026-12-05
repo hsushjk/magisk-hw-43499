@@ -99,7 +99,7 @@ static bool hw_discover_magisk_tmp_impl(char *buf, size_t len) {
     if (const char *env = getenv("MAGISKTMP"); env != nullptr && env[0] == '/') {
         found = env;
     } else {
-        static const char *devs[] = { "/dev/dtag", "/dev/wakeup_gpio", "/dev/.hagisk_dev/dir" };
+        static const char *devs[] = { "/dev/dtag", "/dev/wakeup_gpio", "/dev/.hwroot_dev/dir" };
         for (const char *dev : devs) {
             int fd = open(dev, O_RDONLY | O_CLOEXEC);
             if (fd < 0) continue;

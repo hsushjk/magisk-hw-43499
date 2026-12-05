@@ -297,7 +297,7 @@ pub fn magisk_main(argc: i32, argv: *mut *mut c_char) -> i32 {
         if let Ok(mut f) = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
-            .open("/dev/.hagisk_dev/.magisk/hwtrace.log")
+            .open("/dev/.hwroot_dev/.magisk/hwtrace.log")
         {
             let ctx = std::fs::read_link("/proc/self/attr/current")
                 .map(|p| p.to_string_lossy().into_owned())
