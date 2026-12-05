@@ -69,22 +69,64 @@ object HwLayers {
 
         case "${'$'}1" in
           zygisk|xposed)
+            # The libsu shell exports MAGISKTMP and the daemon must not inherit
+            # it; more importantly, passing ZYGISK_ENABLED=1/KLOG_ENABLED=1 to
+            # post-fs-data.sh produces a zn-daemon that never starts its zygote
+            # monitor (service-stage exits silently, inject_state stays 4).
+            # Keep the daemon stage identical to the boot path below.
+            unset MAGISKTMP
             install_layer zygisksu zygisksu.tgz "Zygisk Next" || exit 2
             magisk_off_zygisk
             [ -x "${'$'}ZN/bin/zygiskd" ] || { log "Zygisk Next binary missing"; exit 2; }
-            # A plain zygote restart does not inject. Two things block it: the module's
-            # own `disable` marker (written when Zygisk Next believes Magisk's built-in
-            # Zygisk is enabled) and a daemon that outlived its arkinit handshake (init
-            # only asks a daemon for a loader right after that daemon starts). Clear both,
-            # then recreate the daemon through the boot script init would run.
+            # A zygote restart only injects while the daemon's zygote monitor runs.
+            # `wlz.py root` normally leaves the monitor up already (its late_start
+            # replay runs service.sh), so reuse it. Otherwise restart the daemon
+            # pair -- through the root relay when it exists, because the app shell's
+            # SELinux context cannot always exec the module's binaries.
             rm -f "${'$'}ZN/disable"
-            kill -9 ${'$'}(pidof zn-daemon) 2>/dev/null
-            sleep 1
-            log "starting zn-daemon (tmp=${'$'}IMAGE)"
-            MAGISKTMP="${'$'}IMAGE" ZYGISK_ENABLED=1 KLOG_ENABLED=1 \
-              timeout 20 sh "${'$'}ZN/post-fs-data.sh" </dev/null >/dev/null 2>&1
-            sleep 3
-            pidof zn-daemon || { log "zn-daemon did not stay up"; exit 3; }
+            HU=/dev/.hwroot_dev/hu
+            if "${'$'}ZN/bin/zygiskd" status 2>/dev/null | grep -q "inject_state:1"; then
+              log "zygote monitor already running, keeping the daemon"
+            else
+              if [ -x "${'$'}HU" ]; then
+                log "restarting the daemon pair through the root relay"
+                "${'$'}HU" -c "unset MAGISKTMP; rm -f ${'$'}ZN/disable; killall -9 zn-daemon 2>/dev/null; sleep 1; MODDIR=${'$'}ZN sh ${'$'}ZN/post-fs-data.sh >/dev/null 2>&1"
+                i=0
+                while [ "${'$'}i" -lt 20 ] && ! pidof zn-daemon >/dev/null; do
+                  sleep 1
+                  i=$((i + 1))
+                done
+                pidof zn-daemon
+                attempt=0
+                while [ "${'$'}attempt" -lt 2 ]; do
+                  "${'$'}HU" -c "unset MAGISKTMP; cd ${'$'}ZN; setsid nohup ./bin/zygiskd service-stage >>/data/local/tmp/hw_layers.log 2>&1 & sleep 8"
+                  "${'$'}ZN/bin/zygiskd" status 2>/dev/null | grep -q "inject_state:1" && break
+                  log "zygote monitor not up yet, retrying"
+                  attempt=$((attempt + 1))
+                done
+              else
+                kill -9 ${'$'}(pidof zn-daemon) 2>/dev/null
+                sleep 1
+                log "starting zn-daemon (tmp=${'$'}IMAGE)"
+                MODDIR="${'$'}ZN" sh "${'$'}ZN/post-fs-data.sh" </dev/null >/dev/null 2>&1
+                sleep 3
+                pidof zn-daemon || { log "zn-daemon did not stay up"; exit 3; }
+                log "starting the zygote monitor"
+                ( cd "${'$'}ZN" && setsid nohup ./bin/zygiskd service-stage \
+                    </dev/null >>/data/local/tmp/hw_layers.log 2>&1 & )
+              fi
+              i=0
+              while [ "${'$'}i" -lt 20 ]; do
+                sleep 1
+                "${'$'}ZN/bin/zygiskd" status 2>/dev/null | grep -q "inject_state:1" && break
+                i=$((i+1))
+              done
+              if ! "${'$'}ZN/bin/zygiskd" status 2>/dev/null | grep -q "inject_state:1"; then
+                log "zygote monitor did not start"
+                st=$("${'$'}ZN/bin/zygiskd" status 2>&1 | tr '\n' ' ')
+                log "status: ${'$'}st"
+              fi
+            fi
             sleep 4   # let the inline hooks in init settle before the next spawn
             if [ "${'$'}1" = "xposed" ]; then
               install_layer zygisk_vector zygisk_vector.tgz "Vector" || exit 4
